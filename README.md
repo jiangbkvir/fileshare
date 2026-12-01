@@ -9,6 +9,18 @@
 >
 > Self-hosted LAN text & file sharing in a single page. No account, no database, just Docker and a browser.
 
+## 界面预览
+
+| 卡片视图 | 列表视图 |
+| --- | --- |
+| ![卡片视图](docs/screenshot-desktop.png) | ![列表视图](docs/screenshot-list.png) |
+
+| 图片在线预览 | 删除二次确认 |
+| --- | --- |
+| ![在线预览](docs/screenshot-preview.png) | ![删除二次确认](docs/screenshot-delete.png) |
+
+<img src="docs/screenshot-mobile.png" width="300" alt="手机端布局">
+
 ## 功能
 
 - **文本传递**：粘贴即保存，所有页面 3 秒内同步；支持备注、复制、展开、下载为 `.txt`、气泡二次确认删除；
