@@ -1,8 +1,5 @@
-# 运行数据（保留空目录占位）
-/data/files/*
-!/data/files/.gitkeep
-/data/texts/*
-!/data/texts/.gitkeep
+# 运行数据：共享文件、文本记录、数据库等一律不提交
+/data/
 
 # 上传临时文件
 *.part
