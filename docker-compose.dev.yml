@@ -1,0 +1,16 @@
+services:
+  fileshare:
+    build: .
+    image: fileshare:dev
+    container_name: fileshare-dev
+    restart: unless-stopped
+    ports:
+      - "8091:8000"
+    environment:
+      - TZ=Asia/Shanghai
+      - DATA_DIR=/data
+      - PORT=8000
+    volumes:
+      - ./app:/app:ro
+      - ./data:/data
+    command: ["python3", "/app/server.py"]

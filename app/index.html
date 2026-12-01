@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2979ff">
+<title>局域网共享</title>
+<style>
+:root{
+  --bg:#f2f5f9;--card:#fff;--line:#e2e8f0;--text:#16212e;--muted:#6b7c8f;
+  --accent:#2979ff;--accent-soft:#eaf1ff;--accent-deep:#1c5bd8;
+  --danger:#e5484d;--danger-soft:#fdecec;--ok:#12a150;
+  --input:#fbfcfe;--soft:#eef3fa;--soft-text:#3b5570;--chip:#4a6480;
+  --text2:#33475b;--faint:#9fb2c7;--dash:#c9d6e6;--bar:#e9eff7;
+  --chip-bg:rgba(255,255,255,.92);--card-opaque:rgba(255,255,255,.97);
+  --toast:rgba(22,33,46,.92);--toast-text:#fff;
+  --overlay-tint:rgba(41,121,255,.15);
+  --shadow:0 1px 3px rgba(16,24,40,.05);
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0f1722;--card:#17212f;--line:#263246;--text:#e6edf6;--muted:#8b9bb0;
+  --accent:#4d8dff;--accent-soft:#1d2c47;--accent-deep:#7aa8ff;
+  --danger:#ff6b6b;--danger-soft:#3a2024;--ok:#2fbd6a;
+  --input:#141d2b;--soft:#1e2a3d;--soft-text:#9db1c8;--chip:#8b9bb0;
+  --text2:#c4d1e2;--faint:#5d7089;--dash:#33435c;--bar:#243247;
+  --chip-bg:rgba(23,33,47,.92);--card-opaque:rgba(23,33,47,.97);
+  --toast:rgba(230,237,246,.94);--toast-text:#16212e;
+  --overlay-tint:rgba(77,141,255,.22);
+  --shadow:0 1px 3px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+header{
+  position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;
+  padding:12px 16px;background:linear-gradient(135deg,#2979ff,#4b8dff);color:#fff;
+  box-shadow:0 2px 12px rgba(41,121,255,.25);
+}
+header h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.5px}
+header .badge{
+  font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.22);
+}
+header .addr{font-size:12px;opacity:.9;font-family:ui-monospace,Menlo,monospace}
+.head-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.icon-btn{
+  background:rgba(255,255,255,.18);color:#fff;border-radius:9px;padding:4px 10px;
+  font-size:12px;line-height:1.4;box-shadow:none;
+}
+.icon-btn:hover{background:rgba(255,255,255,.32)}
+
+main{
+  max-width:1240px;margin:0 auto;padding:14px 14px 40px;
+  display:grid;grid-template-columns:360px minmax(0,1fr);gap:14px;align-items:start;
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .sub{margin-left:auto;font-weight:400;font-size:12px;color:var(--muted)}
+
+.text-card{
+  position:sticky;top:64px;display:flex;flex-direction:column;
+  max-height:calc(100vh - 78px);min-height:280px;
+}
+.text-card h2{flex:0 0 auto}
+
+textarea{
+  width:100%;min-height:96px;resize:vertical;padding:10px 12px;border:1px solid var(--line);
+  border-radius:12px;background:var(--input);color:inherit;font:inherit;line-height:1.6;
+}
+textarea:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(41,121,255,.12)}
+input[type=text]{
+  flex:1;min-width:120px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;
+  background:var(--input);color:inherit;font:inherit;
+}
+button{
+  border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:500;
+  background:var(--accent);color:#fff;cursor:pointer;transition:transform .06s,opacity .2s;
+}
+button:active{transform:scale(.97)}
+button.ghost{background:var(--accent-soft);color:var(--accent-deep)}
+button.danger{background:var(--danger-soft);color:var(--danger)}
+button[disabled]{opacity:.55;cursor:default}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.hint{margin:8px 0 0;font-size:11.5px;color:var(--muted);flex:0 0 auto}
+
+.text-list{
+  list-style:none;margin:10px 0 0;padding:0 2px 0 0;
+  display:flex;flex-direction:column;gap:10px;
+  flex:1 1 auto;min-height:64px;overflow-y:auto;overscroll-behavior:contain;
+}
+.t{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--input);flex:0 0 auto}
+.t-head{display:flex;align-items:baseline;gap:8px;font-size:13px}
+.t-title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-meta{margin-left:auto;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.t-preview{
+  margin:7px 0 0;padding:0;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--text2);white-space:pre-wrap;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+}
+.t.open .t-preview{-webkit-line-clamp:unset;display:block;max-height:50vh;overflow:auto}
+.t-acts{display:flex;gap:8px;margin-top:8px}
+.mini{padding:5px 12px;font-size:12.5px;border-radius:9px}
+
+.drop{
+  border:2px dashed var(--dash);border-radius:12px;padding:15px 12px;text-align:center;color:var(--muted);
+  background:var(--input);cursor:pointer;transition:.15s;font-size:13px;
+}
+.drop strong{color:var(--accent);font-weight:600}
+.drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-deep)}
+
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12.5px;color:var(--muted);margin:12px 0 0}
+.crumb button{padding:3px 9px;font-size:12.5px;border-radius:8px;background:var(--soft);color:var(--soft-text)}
+.crumb span{color:var(--faint)}
+
+.view-toggle{display:flex;gap:2px;background:var(--soft);border-radius:9px;padding:2px}
+.view-toggle button{padding:4px 10px;font-size:12px;border-radius:7px;background:transparent;color:var(--chip)}
+.view-toggle button.on{background:var(--card);color:var(--accent-deep);box-shadow:0 1px 2px rgba(16,24,40,.14)}
+#mkdirBar{margin-top:6px}
+#mkdirBar .row{margin-top:0;flex:1 1 auto}
+#mkdirName{flex:1 1 auto}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.f{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--input);min-width:0}
+.f-main{display:flex;flex-direction:column;gap:6px;padding:10px;text-decoration:none;color:inherit;min-width:0}
+.f-main .thumb{
+  height:96px;border-radius:9px;background:var(--soft) center/cover no-repeat;display:flex;
+  align-items:center;justify-content:center;font-size:26px;color:var(--faint);
+}
+.f-main .name{font-size:13px;font-weight:500;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.f-main .meta{font-size:11.5px;color:var(--muted)}
+.f .del{
+  position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;padding:0;
+  display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:var(--chip-bg);color:var(--danger);
+  box-shadow:0 1px 5px rgba(16,24,40,.2);
+}
+.f .del svg{display:block}
+.f .del:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(229,72,77,.25)}
+.f .dl{
+  position:absolute;top:6px;right:38px;z-index:2;width:28px;height:28px;padding:0;
+  display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:var(--chip-bg);color:var(--accent);
+  box-shadow:0 1px 5px rgba(16,24,40,.2);text-decoration:none;
+}
+.f .dl svg{display:block}
+.f .dl:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(41,121,255,.25)}
+.f.over{border-color:var(--accent);background:var(--accent-soft)}
+.f.over .name{color:var(--accent-deep)}
+.f.dragging{opacity:.5}
+.crumb button.over{background:var(--accent-soft);color:var(--accent-deep)}
+
+.grid.list{display:flex;flex-direction:column;gap:6px}
+.grid.list .f{display:flex;align-items:center;gap:8px;padding-right:8px}
+.grid.list .f-main{flex:1 1 auto;flex-direction:row;align-items:center;gap:10px;padding:8px 0 8px 10px;min-width:0}
+.grid.list .f-main .thumb{width:38px;height:38px;flex:0 0 38px;border-radius:8px;font-size:17px}
+.grid.list .f-main .name{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;-webkit-line-clamp:unset}
+.grid.list .f-main .meta{flex:0 0 auto;white-space:nowrap}
+.grid.list .f .dl{position:static;width:32px;height:32px;flex:0 0 32px;box-shadow:none;background:var(--accent-soft)}
+.grid.list .f .del{position:static;width:32px;height:32px;flex:0 0 32px;box-shadow:none;background:var(--danger-soft)}
+
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+.ups{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.up{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px}
+.up-top{display:flex;gap:8px;margin-bottom:6px}
+.up-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-pct{margin-left:auto;color:var(--muted)}
+.bar{height:5px;border-radius:99px;background:var(--bar);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.up.done .bar i{background:var(--ok)}
+.up.fail .bar i{background:var(--danger)}
+.popconfirm{
+  position:fixed;z-index:60;width:224px;padding:10px 12px;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 10px 28px rgba(16,24,40,.2);
+  animation:pc-in .12s ease-out;
+}
+.popconfirm[hidden]{display:none}
+.popconfirm::before{
+  content:"";position:absolute;top:-6px;left:var(--pc-arrow,calc(100% - 23px));width:10px;height:10px;
+  background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);
+  transform:rotate(45deg);
+}
+.popconfirm.below::before{top:auto;bottom:-6px;transform:rotate(225deg)}
+.pc-text{margin:0;font-size:13px;font-weight:600;line-height:1.45;word-break:break-word;overflow-wrap:anywhere}
+.pc-hint{margin:4px 0 0;font-size:11.5px;color:var(--muted)}
+.pc-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:9px}
+.pc-acts .mini{padding:5px 12px;font-size:12.5px}
+@keyframes pc-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+#toast{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:var(--toast);color:var(--toast-text);padding:9px 18px;border-radius:99px;font-size:13.5px;
+  transition:.25s;z-index:99;max-width:86vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.preview{
+  position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  background:rgba(15,23,36,.62);padding:16px;
+}
+.preview[hidden]{display:none}
+.pv-box{
+  display:flex;flex-direction:column;width:100%;max-width:980px;max-height:88vh;
+  background:var(--card);border-radius:16px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pc-in .15s ease-out;
+}
+.pv-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.pv-name{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-acts{margin-left:auto;display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.pv-acts a{text-decoration:none}
+.pv-close{
+  width:30px;height:30px;padding:0;border-radius:50%;background:var(--soft);color:var(--soft-text);
+  font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;
+}
+.pv-body{overflow:auto;padding:14px;display:flex;align-items:center;justify-content:center;min-height:120px}
+.pv-body img{max-width:100%;max-height:70vh;object-fit:contain;border-radius:8px}
+.pv-body pre{
+  margin:0;width:100%;max-height:70vh;overflow:auto;
+  font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--text2);
+  white-space:pre-wrap;word-break:break-word;
+}
+.pv-body iframe{width:100%;height:70vh;border:0;border-radius:8px;background:var(--card)}
+.pv-body video,.pv-body audio{max-width:100%;max-height:70vh;border-radius:8px}
+.pv-msg{color:var(--muted);font-size:13px}
+.drop-overlay{
+  position:fixed;inset:0;z-index:70;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--overlay-tint);
+}
+.drop-overlay[hidden]{display:none}
+.drop-overlay-box{
+  background:var(--card-opaque);border:2px dashed var(--accent);border-radius:20px;
+  padding:30px 46px;text-align:center;color:var(--accent);
+  box-shadow:0 12px 40px rgba(16,24,40,.22);
+}
+.drop-overlay-icon{font-size:40px;line-height:1}
+.drop-overlay-box p{margin:10px 0 0;font-size:16px;font-weight:600}
+.drop-overlay-sub{margin-top:2px;font-size:13px;color:var(--muted);font-weight:400}
+
+@media (max-width:900px){
+  main{grid-template-columns:1fr;padding:12px 10px 32px}
+  .text-card{position:static;max-height:none;min-height:0}
+  .text-list{max-height:45vh;min-height:0}
+}
+@media (max-width:520px){
+  header .addr{display:none}
+  main{padding:10px 8px 28px}
+  .card{padding:12px;border-radius:14px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+}
+::view-transition-old(root),
+::view-transition-new(root){
+  animation:none;
+  mix-blend-mode:normal;
+}
+::view-transition-new(root){
+  clip-path:circle(var(--vt-r,0px) at var(--vt-x,50%) var(--vt-y,50%));
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>局域网共享</h1>
+  <span class="badge">免登录</span>
+  <div class="head-right">
+    <button type="button" id="themeBtn" class="icon-btn" title="切换主题">🌙</button>
+    <span class="addr" id="addr"></span>
+  </div>
+</header>
+
+<main>
+  <section class="card text-card">
+    <h2>📋 文本传递 <span class="sub" id="textCount"></span></h2>
+    <textarea id="ta" placeholder="把要传的文本粘贴到这里，按 Ctrl+Enter 保存&#10;（Mac 用 Cmd+Enter）"></textarea>
+    <div class="row">
+      <input type="text" id="note" placeholder="备注（可选，例如：WiFi 密码）" maxlength="60">
+      <button id="saveText">保存</button>
+      <button class="ghost" id="clearText">清空</button>
+    </div>
+    <p class="hint">保存后所有人可见，列表每 3 秒自动刷新；文本多了在框内滚动。</p>
+    <ul id="texts" class="text-list"></ul>
+  </section>
+
+  <section class="card file-card">
+    <h2>
+      📁 文件 <span class="sub" id="fileCount"></span>
+      <span class="view-toggle" id="viewToggle">
+        <button type="button" data-view="card">卡片</button>
+        <button type="button" data-view="list">列表</button>
+      </span>
+    </h2>
+    <div class="row" id="mkdirBar">
+      <button type="button" class="ghost mini" id="mkdirToggle">📁 新建文件夹</button>
+      <div class="row" id="mkdirForm" hidden>
+        <input type="text" id="mkdirName" placeholder="文件夹名称" maxlength="40">
+        <button type="button" class="mini" id="mkdirOk">创建</button>
+        <button type="button" class="ghost mini" id="mkdirCancel">取消</button>
+      </div>
+    </div>
+    <div class="drop" id="drop">
+      点击选择文件，或把文件<strong>拖到页面任意位置</strong>上传（支持多选）
+    </div>
+    <input type="file" id="picker" multiple hidden>
+    <div class="ups" id="ups"></div>
+    <div class="crumb" id="crumb"></div>
+    <div class="grid" id="files"></div>
+  </section>
+</main>
+
+<div id="toast"></div>
+<div id="preview" class="preview" hidden>
+  <div class="pv-box">
+    <div class="pv-head">
+      <span class="pv-name" id="pvName"></span>
+      <span class="pv-acts">
+        <a class="ghost mini" id="pvDownload">下载</a>
+        <button type="button" class="pv-close" id="pvClose" aria-label="关闭">×</button>
+      </span>
+    </div>
+    <div class="pv-body" id="pvBody"></div>
+  </div>
+</div>
+<div id="dropOverlay" class="drop-overlay" hidden>
+  <div class="drop-overlay-box">
+    <div class="drop-overlay-icon">📁</div>
+    <p>松开鼠标，上传文件</p>
+    <p class="drop-overlay-sub" id="dropOverlayDir"></p>
+  </div>
+</div>
+<div id="popconfirm" class="popconfirm" hidden>
+  <p class="pc-text"></p>
+  <p class="pc-hint">删除后无法恢复</p>
+  <div class="pc-acts">
+    <button type="button" class="ghost mini" data-pc="cancel">取消</button>
+    <button type="button" class="danger mini" data-pc="ok">删除</button>
+  </div>
+</div>
+
+<script>
+const $ = (sel) => document.querySelector(sel);
+const state = { dir: "", dirs: [], files: [], texts: [] };
+const expanded = new Set();
+const cache = new Map();
+let lastSignature = "";
+let view = localStorage.getItem("fileshare.view") === "list" ? "list" : "card";
+let pendingDelete = null;
+let dragPath = null;
+let dropTarget = null;
+let dragDepth = 0;
+let knownDir = null;
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[c]));
+
+const fileHref = (path) => "/f/" + path.split("/").map(encodeURIComponent).join("/");
+const extLabel = (name) => (name.split(".").pop() || "?").slice(0, 4).toUpperCase();
+const trashIcon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 4h4"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+const dlIcon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>';
+
+let theme = localStorage.getItem("fileshare.theme");
+if (theme !== "light" && theme !== "dark") {
+  theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark" : "light";
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = theme === "dark" ? "#17212f" : "#2979ff";
+  $("#themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+  $("#themeBtn").title = theme === "dark" ? "切换到亮色主题" : "切换到深色主题";
+}
+
+let themeBusy = false;
+
+function switchTheme() {
+  if (themeBusy) return;
+  const next = theme === "dark" ? "light" : "dark";
+  const btn = $("#themeBtn");
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const radius = Math.hypot(
+    Math.max(cx, window.innerWidth - cx),
+    Math.max(cy, window.innerHeight - cy),
+  );
+  const apply = () => {
+    theme = next;
+    localStorage.setItem("fileshare.theme", theme);
+    applyTheme();
+  };
+
+  if (!document.startViewTransition) {
+    apply();
+    return;
+  }
+
+  themeBusy = true;
+  const root = document.documentElement;
+  root.style.setProperty("--vt-x", cx + "px");
+  root.style.setProperty("--vt-y", cy + "px");
+  root.style.setProperty("--vt-r", "0px");
+  const vt = document.startViewTransition(apply);
+  vt.ready.then(() => {
+    const reveal = root.animate(
+      [
+        { clipPath: `circle(0px at ${cx}px ${cy}px)` },
+        { clipPath: `circle(${radius}px at ${cx}px ${cy}px)` },
+      ],
+      {
+        duration: 500,
+        easing: "cubic-bezier(.4,0,.2,1)",
+        fill: "forwards",
+        pseudoElement: "::view-transition-new(root)",
+      },
+    );
+    reveal.finished.then(() => {
+      root.style.setProperty("--vt-r", radius + "px");
+    }).catch(() => {});
+  }).catch(() => {});
+  vt.finished.finally(() => {
+    themeBusy = false;
+  });
+}
+
+function closePopconfirm() {
+  const el = $("#popconfirm");
+  el.hidden = true;
+  const ok = el.querySelector('[data-pc="ok"]');
+  if (ok) ok.disabled = false;
+  pendingDelete = null;
+}
+
+function openPopconfirm(btn) {
+  if (pendingDelete && pendingDelete.btn === btn) {
+    closePopconfirm();
+    return;
+  }
+  const el = $("#popconfirm");
+  const isText = !!btn.dataset.delText;
+  const isDir = !!btn.dataset.delDir;
+  const name = btn.dataset.name || (btn.dataset.del || btn.dataset.delDir || "").split("/").pop() || "这个文件";
+  el.querySelector(".pc-text").textContent =
+    (isText ? "删除文本「" : isDir ? "删除文件夹「" : "删除「") + name + "」？";
+  el.querySelector(".pc-hint").textContent = isDir ? "文件夹内所有内容都会被永久删除" : "删除后无法恢复";
+  el.hidden = false;
+  el.classList.remove("below");
+  el.style.visibility = "hidden";
+  el.style.left = "0px";
+  el.style.top = "0px";
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  const r = btn.getBoundingClientRect();
+  let left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+  let top = r.top - h - 8;
+  if (top < 8) {
+    top = r.bottom + 8;
+    el.classList.add("below");
+  }
+  top = Math.max(8, Math.min(top, window.innerHeight - h - 8));
+  el.style.left = left + "px";
+  el.style.top = top + "px";
+  const arrow = Math.max(14, Math.min(r.left + r.width / 2 - left, w - 14)) - 5;
+  el.style.setProperty("--pc-arrow", arrow + "px");
+  el.style.visibility = "";
+  pendingDelete = isText
+    ? { btn, kind: "text", id: btn.dataset.delText, name }
+    : isDir
+      ? { btn, kind: "dir", path: btn.dataset.delDir, name }
+      : { btn, kind: "file", path: btn.dataset.del, name };
+  el.querySelector('[data-pc="ok"]').focus({ preventScroll: true });
+}
+
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove("show"), 1800);
+}
+
+function when(ts) {
+  const d = new Date(ts * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  return (sameDay ? "" : p(d.getMonth() + 1) + "-" + p(d.getDate()) + " ") +
+         p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+function titleOf(t) {
+  const m = /^(\d{8})-(\d{6})(?:-(.*))?$/.exec(t.name);
+  if (!m) return t.name;
+  const day = m[1].slice(4, 6) + "-" + m[1].slice(6, 8);
+  const time = m[2].slice(0, 2) + ":" + m[2].slice(2, 4);
+  return (m[3] ? m[3] : day + " " + time);
+}
+
+function legacyCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    return legacyCopy(text);
+  }
+}
+
+async function fetchText(id) {
+  if (!cache.has(id)) {
+    const res = await fetch("/api/text/" + encodeURIComponent(id));
+    cache.set(id, await res.text());
+  }
+  return cache.get(id);
+}
+
+function renderTexts() {
+  const list = $("#texts");
+  $("#textCount").textContent = state.texts.length ? state.texts.length + " 条" : "";
+  if (!state.texts.length) {
+    list.innerHTML = '<li class="empty">还没有文本，粘贴一段试试</li>';
+    return;
+  }
+  list.innerHTML = state.texts.map((t) => `
+    <li class="t${expanded.has(t.id) ? " open" : ""}" data-id="${esc(t.id)}">
+      <div class="t-head">
+        <span class="t-title">${esc(titleOf(t))}</span>
+        <span class="t-meta">${when(t.mtime)} · ${esc(t.size > 1024 ? (t.size / 1024).toFixed(1) + " KB" : t.size + " B")}</span>
+      </div>
+      <pre class="t-preview">${esc(cache.get(t.id) ?? t.preview)}</pre>
+      <div class="t-acts">
+        <button class="ghost mini" data-act="copy">复制</button>
+        <button class="ghost mini" data-act="toggle">${expanded.has(t.id) ? "收起" : "展开"}</button>
+        <a class="ghost mini" href="/api/text/${esc(t.id)}?download=1" style="text-decoration:none">下载</a>
+        <button class="danger mini" data-act="del" data-del-text="${esc(t.id)}" data-name="${esc(titleOf(t))}">删除</button>
+      </div>
+    </li>`).join("");
+}
+
+function renderCrumb() {
+  const parts = state.dir ? state.dir.split("/") : [];
+  let acc = "";
+  let html = `<button data-dir="">全部文件</button>`;
+  parts.forEach((p) => {
+    acc = acc ? acc + "/" + p : p;
+    html += `<span>/</span><button data-dir="${esc(acc)}">${esc(p)}</button>`;
+  });
+  $("#crumb").innerHTML = html;
+}
+
+function renderFiles() {
+  closePopconfirm();
+  const box = $("#files");
+  box.className = "grid" + (view === "list" ? " list" : "");
+  const total = state.dirs.length + state.files.length;
+  $("#fileCount").textContent = total ? total + " 项" : "";
+  if (!total) {
+    box.innerHTML = '<div class="empty" style="grid-column:1/-1">这个目录还是空的，上传一个文件试试</div>';
+    return;
+  }
+  const dirs = state.dirs.map((d) => {
+    const dirPath = state.dir ? state.dir + "/" + d.name : d.name;
+    return `
+    <div class="f">
+      <a class="f-main" href="#" data-dir="${esc(dirPath)}">
+        <div class="thumb">📁</div>
+        <div class="name">${esc(d.name)}</div>
+        <div class="meta">文件夹</div>
+      </a>
+      <button type="button" class="del" data-del-dir="${esc(dirPath)}" data-name="${esc(d.name)}" aria-label="删除">${trashIcon}</button>
+    </div>`;
+  });
+  const files = state.files.map((f) => {
+    const href = fileHref(f.path);
+    const thumb = f.image
+      ? `<div class="thumb" style="background-image:url('${href}')"></div>`
+      : `<div class="thumb">${esc(extLabel(f.name))}</div>`;
+    return `
+    <div class="f" draggable="true" data-file="${esc(f.path)}" data-name="${esc(f.name)}">
+      <a class="f-main" href="${href}" data-file="${esc(f.path)}" data-inline="${f.inline ? "1" : ""}">
+        ${thumb}
+        <div class="name">${esc(f.name)}</div>
+        <div class="meta">${esc(f.size_text)} · ${when(f.mtime)}</div>
+      </a>
+      <a class="dl" href="${href}?download=1" aria-label="下载 ${esc(f.name)}" title="下载">${dlIcon}</a>
+      <button type="button" class="del" data-del="${esc(f.path)}" data-name="${esc(f.name)}" aria-label="删除">${trashIcon}</button>
+    </div>`;
+  });
+  box.innerHTML = dirs.join("") + files.join("");
+}
+
+async function openPreview(file) {
+  const href = fileHref(file.path);
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  const box = $("#pvBody");
+  $("#pvName").textContent = file.name;
+  $("#pvDownload").href = href + "?download=1";
+  if (file.image) {
+    box.innerHTML = `<img src="${href}" alt="${esc(file.name)}">`;
+  } else if (["txt", "md", "log", "json", "csv"].includes(ext)) {
+    box.innerHTML = '<p class="pv-msg">加载中…</p>';
+    try {
+      const res = await fetch(href);
+      const text = await res.text();
+      box.innerHTML = `<pre>${esc(text)}</pre>`;
+    } catch (err) {
+      box.innerHTML = '<p class="pv-msg">加载失败，请下载查看</p>';
+    }
+  } else if (ext === "pdf") {
+    box.innerHTML = `<iframe src="${href}" title="${esc(file.name)}"></iframe>`;
+  } else if (["mp4", "webm"].includes(ext)) {
+    box.innerHTML = `<video controls autoplay src="${href}"></video>`;
+  } else if (["mp3"].includes(ext)) {
+    box.innerHTML = `<audio controls autoplay src="${href}"></audio>`;
+  } else {
+    box.innerHTML = '<p class="pv-msg">该文件无法在线预览，请下载查看</p>';
+  }
+  $("#preview").hidden = false;
+}
+
+function closePreview() {
+  const pv = $("#preview");
+  if (pv.hidden) return;
+  pv.hidden = true;
+  $("#pvBody").innerHTML = "";
+}
+
+function applyView() {
+  document.querySelectorAll("#viewToggle button").forEach((b) => {
+    b.classList.toggle("on", b.dataset.view === view);
+  });
+}
+
+async function refresh() {
+  try {
+    const res = await fetch("/api/state?dir=" + encodeURIComponent(state.dir), { cache: "no-store" });
+    const data = await res.json();
+    if (!data.ok) {
+      if (state.dir) { state.dir = ""; return refresh(); }
+      return;
+    }
+    const signature = JSON.stringify([data.dir, data.dirs, data.files, data.texts]);
+    const dirChanged = data.dir !== knownDir;
+    state.dirs = data.dirs;
+    state.files = data.files;
+    state.texts = data.texts;
+    if (signature === lastSignature) return;
+    lastSignature = signature;
+    if (dirChanged) {
+      knownDir = data.dir;
+    }
+    renderTexts();
+    renderCrumb();
+    renderFiles();
+  } catch (e) {
+    /* 网络抖动时忽略，下一轮自动重试 */
+  }
+}
+
+async function saveText() {
+  const content = $("#ta").value;
+  if (!content.trim()) return toast("先输入或粘贴内容");
+  const btn = $("#saveText");
+  btn.disabled = true;
+  try {
+    const res = await fetch("/api/text", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content, name: $("#note").value.trim() }),
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "保存失败");
+    $("#ta").value = "";
+    $("#note").value = "";
+    cache.clear();
+    toast("已保存，其他人刷新即可看到");
+    refresh();
+  } catch (e) {
+    toast(e.message || "保存失败");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function closeMkdir() {
+  $("#mkdirForm").hidden = true;
+  $("#mkdirToggle").hidden = false;
+  $("#mkdirName").value = "";
+}
+
+async function createFolder() {
+  const name = $("#mkdirName").value.trim();
+  if (!name) return toast("请输入文件夹名称");
+  const btn = $("#mkdirOk");
+  btn.disabled = true;
+  try {
+    const res = await fetch("/api/mkdir", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dir: state.dir, name }),
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "创建失败");
+    closeMkdir();
+    toast("文件夹已创建");
+    refresh();
+  } catch (e) {
+    toast(e.message || "创建失败");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function uploadOne(file, dir) {
+  const item = document.createElement("div");
+  item.className = "up";
+  item.innerHTML = `
+    <div class="up-top"><span class="up-name"></span><span class="up-pct">0%</span></div>
+    <div class="bar"><i></i></div>`;
+  item.querySelector(".up-name").textContent = file.name;
+  $("#ups").appendChild(item);
+
+  const url = "/api/upload?dir=" + encodeURIComponent(dir || state.dir) +
+              "&name=" + encodeURIComponent(file.name);
+  const xhr = new XMLHttpRequest();
+  xhr.open("PUT", url);
+  xhr.upload.onprogress = (e) => {
+    if (!e.lengthComputable) return;
+    const pct = Math.round((e.loaded / e.total) * 100);
+    item.querySelector(".up-pct").textContent = pct + "%";
+    item.querySelector(".bar i").style.width = pct + "%";
+  };
+  xhr.onload = () => {
+    const ok = xhr.status >= 200 && xhr.status < 300;
+    item.classList.add(ok ? "done" : "fail");
+    if (ok) {
+      item.querySelector(".up-pct").textContent = "已完成";
+      setTimeout(() => item.remove(), 1600);
+    } else {
+      let msg = "失败";
+      try { msg = JSON.parse(xhr.responseText).error || msg; } catch (e) {}
+      item.querySelector(".up-pct").textContent = msg;
+    }
+    refresh();
+  };
+  xhr.onerror = () => {
+    item.classList.add("fail");
+    item.querySelector(".up-pct").textContent = "网络错误";
+  };
+  xhr.send(file);
+}
+
+function uploadFiles(list, dir) {
+  const files = Array.from(list || []);
+  if (!files.length) return;
+  files.forEach((f) => uploadOne(f, dir));
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("#addr").textContent = location.host;
+  applyTheme();
+  applyView();
+
+  $("#themeBtn").addEventListener("click", switchTheme);
+
+  $("#saveText").addEventListener("click", saveText);
+  $("#clearText").addEventListener("click", () => { $("#ta").value = ""; $("#ta").focus(); });
+  $("#ta").addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); saveText(); }
+  });
+
+  $("#viewToggle").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-view]");
+    if (!btn || btn.dataset.view === view) return;
+    view = btn.dataset.view;
+    localStorage.setItem("fileshare.view", view);
+    applyView();
+    renderFiles();
+  });
+
+  $("#mkdirToggle").addEventListener("click", () => {
+    $("#mkdirToggle").hidden = true;
+    $("#mkdirForm").hidden = false;
+    $("#mkdirName").value = "";
+    $("#mkdirName").focus();
+  });
+  $("#mkdirCancel").addEventListener("click", closeMkdir);
+  $("#mkdirOk").addEventListener("click", createFolder);
+  $("#mkdirName").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); createFolder(); }
+    else if (e.key === "Escape") closeMkdir();
+  });
+
+  const dropDirOf = (e) => {
+    const inFiles = e.target.closest("#files [data-dir]");
+    if (inFiles) return { dir: inFiles.dataset.dir, el: inFiles.closest(".f") };
+    const inCrumb = e.target.closest("#crumb [data-dir]");
+    if (inCrumb) return { dir: inCrumb.dataset.dir, el: inCrumb };
+    return null;
+  };
+  const isFileDrag = (e) => {
+    const types = e.dataTransfer ? Array.from(e.dataTransfer.types || []) : [];
+    return types.includes("Files");
+  };
+  const clearDropTarget = () => {
+    if (dropTarget) { dropTarget.classList.remove("over"); dropTarget = null; }
+  };
+
+  $("#files").addEventListener("dragstart", (e) => {
+    const card = e.target.closest("[data-file]");
+    if (!card) return;
+    dragPath = card.dataset.file;
+    e.dataTransfer.setData("text/plain", dragPath);
+    e.dataTransfer.effectAllowed = "move";
+    card.classList.add("dragging");
+  });
+
+  const bindDrop = (el) => {
+    el.addEventListener("dragover", (e) => {
+      if (!dragPath && !isFileDrag(e)) return;
+      const hit = dropDirOf(e);
+      if (!hit) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = dragPath ? "move" : "copy";
+      if (dropTarget !== hit.el) {
+        clearDropTarget();
+        dropTarget = hit.el;
+        hit.el.classList.add("over");
+      }
+    });
+    el.addEventListener("dragleave", (e) => {
+      if (dropTarget && !dropTarget.contains(e.relatedTarget)) clearDropTarget();
+    });
+    el.addEventListener("drop", async (e) => {
+      const hit = dropDirOf(e);
+      if (!hit) return;
+      if (!dragPath && !(e.dataTransfer && e.dataTransfer.files.length)) return;
+      e.preventDefault();
+      clearDropTarget();
+      if (dragPath) {
+        const path = dragPath;
+        dragPath = null;
+        if (hit.dir === state.dir) return toast("文件已在该文件夹");
+        try {
+          const res = await fetch("/api/move", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path, dir: hit.dir }),
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || "移动失败");
+          toast("已移动");
+          refresh();
+        } catch (err) {
+          toast(err.message || "移动失败");
+        }
+      } else {
+        uploadFiles(e.dataTransfer.files, hit.dir);
+      }
+    });
+  };
+  bindDrop($("#files"));
+  bindDrop($("#crumb"));
+
+  const showDropOverlay = () => {
+    $("#dropOverlayDir").textContent = "上传到：" + (state.dir || "全部文件");
+    $("#dropOverlay").hidden = false;
+  };
+  document.addEventListener("dragenter", (e) => {
+    if (!isFileDrag(e)) return;
+    dragDepth += 1;
+    showDropOverlay();
+  });
+  document.addEventListener("dragover", (e) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    if (e.target.closest("#files [data-dir], #crumb [data-dir]")) {
+      $("#dropOverlay").hidden = true;
+    } else {
+      showDropOverlay();
+    }
+  });
+  document.addEventListener("dragleave", (e) => {
+    if (!isFileDrag(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) $("#dropOverlay").hidden = true;
+  });
+  document.addEventListener("drop", (e) => {
+    if (!isFileDrag(e)) return;
+    dragDepth = 0;
+    $("#dropOverlay").hidden = true;
+    if (e.target.closest("#drop, #files [data-dir], #crumb [data-dir]")) return;
+    e.preventDefault();
+    uploadFiles(e.dataTransfer.files, state.dir);
+  });
+
+  document.addEventListener("dragend", () => {
+    document.querySelectorAll(".dragging").forEach((el) => el.classList.remove("dragging"));
+    clearDropTarget();
+    dragPath = null;
+  });
+
+  $("#texts").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const li = btn.closest("li");
+    const id = li.dataset.id;
+    const act = btn.dataset.act;
+    if (act === "copy") {
+      const text = await fetchText(id);
+      toast((await copyText(text)) ? "已复制到剪贴板" : "复制失败，请手动长按选择");
+    } else if (act === "toggle") {
+      if (expanded.has(id)) {
+        expanded.delete(id);
+      } else {
+        expanded.add(id);
+        await fetchText(id);
+      }
+      renderTexts();
+    } else if (act === "del") {
+      openPopconfirm(btn);
+    }
+  });
+
+  $("#files").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-del], button[data-del-dir]");
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openPopconfirm(btn);
+      return;
+    }
+    const main = e.target.closest("a.f-main[data-file]");
+    if (main) {
+      const file = state.files.find((f) => f.path === main.dataset.file);
+      if (file && file.inline) {
+        e.preventDefault();
+        openPreview(file);
+      }
+    }
+  });
+
+  $("#pvClose").addEventListener("click", closePreview);
+  $("#preview").addEventListener("click", (e) => {
+    if (e.target === $("#preview")) closePreview();
+  });
+
+  $("#popconfirm").addEventListener("click", async (e) => {
+    const act = e.target.closest("[data-pc]");
+    if (!act) return;
+    if (act.dataset.pc === "cancel") {
+      closePopconfirm();
+      return;
+    }
+    if (!pendingDelete) return;
+    const job = pendingDelete;
+    act.disabled = true;
+    try {
+      let res;
+      if (job.kind === "text") {
+        res = await fetch("/api/text/" + encodeURIComponent(job.id), { method: "DELETE" });
+      } else if (job.kind === "dir") {
+        res = await fetch("/api/dir?dir=" + encodeURIComponent(job.path), { method: "DELETE" });
+      } else {
+        res = await fetch(fileHref(job.path), { method: "DELETE" });
+      }
+      let data = {};
+      try { data = await res.json(); } catch (err) {}
+      if (!res.ok || !data.ok) throw new Error(data.error || "删除失败");
+      if (job.kind === "text") {
+        cache.delete(job.id);
+        expanded.delete(job.id);
+      }
+      closePopconfirm();
+      toast(job.kind === "text" ? "已删除文本"
+        : job.kind === "dir" ? "已删除文件夹" : "已删除「" + job.name + "」");
+      refresh();
+    } catch (err) {
+      act.disabled = false;
+      toast(err.message || "删除失败");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    const el = $("#popconfirm");
+    if (el.hidden) return;
+    if (el.contains(e.target) || e.target.closest("button[data-del], button[data-del-text], button[data-del-dir]")) return;
+    closePopconfirm();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closePopconfirm(); closePreview(); }
+  });
+  window.addEventListener("scroll", () => {
+    if (!$("#popconfirm").hidden) closePopconfirm();
+  }, true);
+  window.addEventListener("resize", closePopconfirm);
+
+  $("#drop").addEventListener("click", () => $("#picker").click());
+  $("#picker").addEventListener("change", (e) => {
+    uploadFiles(e.target.files);
+    e.target.value = "";
+  });
+  ["dragenter", "dragover"].forEach((name) => {
+    $("#drop").addEventListener(name, (e) => {
+      e.preventDefault();
+      $("#drop").classList.add("over");
+    });
+  });
+  ["dragleave", "drop"].forEach((name) => {
+    $("#drop").addEventListener(name, (e) => {
+      e.preventDefault();
+      $("#drop").classList.remove("over");
+    });
+  });
+  $("#drop").addEventListener("drop", (e) => uploadFiles(e.dataTransfer.files));
+
+  document.addEventListener("click", (e) => {
+    const nav = e.target.closest("[data-dir]");
+    if (!nav) return;
+    if (nav.tagName === "A") e.preventDefault();
+    state.dir = nav.dataset.dir;
+    expanded.clear();
+    refresh();
+  });
+
+  refresh();
+  setInterval(() => {
+    if (!document.hidden) refresh();
+  }, 3000);
+});
+</script>
+</body>
+</html>

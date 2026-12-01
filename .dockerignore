@@ -1,0 +1,14 @@
+.git
+.github
+.gitignore
+.dockerignore
+data
+scripts
+__pycache__
+*.pyc
+.DS_Store
+.venv
+.idea
+.vscode
+README.md
+LICENSE
